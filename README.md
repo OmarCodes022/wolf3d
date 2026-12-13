@@ -1,58 +1,70 @@
+<div align="center">
+
 # Wolf3D
 
-**A Wolfenstein-style 3D shooter built from scratch in C, on top of our own raycasting engine.**
+**A Wolfenstein-style shooter in C, running on a raycasting engine we wrote ourselves.**
 
-No game engine, no OpenGL: every wall column, sprite and frame is computed by hand with raycasting, then drawn with CSFML.
+![C](https://img.shields.io/badge/language-C-00599C?logo=c&logoColor=white)
+![Build](https://img.shields.io/badge/build-make-427819?logo=gnu&logoColor=white)
+![CSFML](https://img.shields.io/badge/graphics-CSFML-8CC445?logo=sfml&logoColor=white)
 
-<!-- Gameplay screenshot or GIF goes here: docs/gameplay.gif -->
+<img src="docs/gameplay.png" alt="Wolf3D gameplay: firing the submachine gun at a soldier down a blue stone corridor" width="900">
 
-## Features
+<sub>A real frame from <code>./wolf3d</code>: submachine gun firing, a soldier shooting back (the red tint means you are hit), minimap top left.</sub>
 
-**Engine (`lib/carpet`)**
-- Our own reusable game engine library: raycasting renderer, camera, scenes, assets, events and a fixed-timestep game loop.
-- Textured walls and billboarded sprites with depth sorting.
-- Smooth movement with **wall sliding** on collisions instead of hard stops.
+</div>
 
-**Gameplay**
-- Four weapons: knife, pistol, submachine gun and minigun, each with its own animation.
-- Enemy soldiers driven by a **state machine** (idle, move, shoot, hurt, die), with sprites for 8 viewing directions.
-- Health bar, ammo counter and a death screen.
+## Highlights
 
-**Game flow**
-- Start menu, settings screen with **rebindable controls**, level and death scenes.
+- **Own engine, `lib/carpet`**: raycasting renderer, camera, scenes, asset manager, events and a fixed-timestep loop. CSFML only puts pixels on screen.
+- **Textured walls and billboarded sprites**, depth-tested against the wall buffer.
+- **Wall sliding**: hit a wall at an angle and you glide along it instead of stopping dead.
+- **Four weapons** (pistol, submachine gun, minigun, revolver), each with its own damage, fire rate and autofire, plus firing animations.
+- **Soldiers with a state machine** (idle, move, attack, dead) and sprites for 8 viewing angles.
+- **HUD**: health bar, ammo counter, live minimap, red flash when hurt.
+- **Menus**: start screen, settings with **rebindable keys**, death screen.
+- **Level editor**: `tools/map_creator.py` (Tkinter) paints walls and textures into the game's binary `.mdsc` map format.
 
-**Tooling**
-- `tools/map_creator.py`: a graphical **level editor** (Tkinter) to paint walls, pick textures and colours, and save or load maps in the game's binary `.mdsc` format.
+<p align="center">
+  <img src="docs/menu-and-level.png" alt="Start menu and the first corridor of level 1" width="900">
+</p>
 
-## Build and run
-
-Requires a C compiler, `make` and [CSFML](https://www.sfml-dev.org/download/csfml/) (`brew install csfml` on macOS, `apt install libcsfml-dev` on Debian/Ubuntu).
+## Quickstart
 
 ```sh
+sudo apt install libcsfml-dev     # macOS: brew install csfml
 make
-./wolf3d
+./wolf3d                          # opens fullscreen
 ```
 
-Other builds: `make debug`, `make sanitize` (AddressSanitizer). `make fclean` removes build output.
+Default keys (rebindable in Settings): `Z` / `S` move, `Q` / `D` turn, `Left Shift` sprint, `X` shoot, `A` / `E` switch weapon.
 
-Open the level editor with:
+## How it works
 
-```sh
-python3 tools/map_creator.py
+```mermaid
+flowchart LR
+    A[CSFML events] --> B[scene<br/>start, settings, level, death]
+    B --> C[fixed update<br/>player, enemies, animations]
+    C --> D[raycaster<br/>one ray per screen column]
+    D --> E[walls + depth buffer]
+    E --> F[sprites sorted by distance]
+    F --> G[HUD and minimap]
 ```
 
 ## Project layout
 
 ```
-lib/carpet/     raycasting engine library
-src/player/     movement, weapons, health
-src/enemy/      enemy logic and state machine
-src/scene/      start, settings, level and death scenes
-src/settings/   key bindings and input
-maps/           level files (.mdsc)
-assets/         textures and sprites
-tools/          level editor
+lib/carpet/    the engine: ray, camera, map, scene, assets, events
+src/player/    movement, weapons, health
+src/enemy/     soldiers and their state machine
+src/scene/     start, settings, level and death scenes
+src/settings/  key bindings and input
+maps/          level files (.mdsc)
+assets/        textures and sprites
+tools/         level editor
 ```
+
+`make debug` and `make sanitize` (AddressSanitizer) for development, `make fclean` to clean up.
 
 ## Team
 
